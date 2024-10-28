@@ -3,9 +3,9 @@ import { CartItem, Guitar } from "../types";
 
 export type CartActions =
   | { type: "add-to-cart"; payload: { item: Guitar } }
-  | { type: "remove-Cart"; payload: { id: Guitar["id"] } }
-  | { type: "decrease-quanity"; payload: { id: Guitar["id"] } }
-  | { type: "increase-quanity"; payload: { id: Guitar["id"] } }
+  | { type: "remove-cart"; payload: { id: Guitar["id"] } }
+  | { type: "decrease-quantity"; payload: { id: Guitar["id"] } }
+  | { type: "increase-quantity"; payload: { id: Guitar["id"] } }
   | { type: "clear-cart" };
 
 export type CartState = {
@@ -25,12 +25,12 @@ export const cartReducer = (
   state: CartState = initialState,
   action: CartActions
 ) => {
+  let updateCart: CartItem[] = [];
   switch (action.type) {
     case "add-to-cart":
       const itemExists = state.cart.find(
         (guitar) => guitar.id === action.payload.item.id
       );
-      let updateCart: CartItem[] = [];
 
       if (itemExists) {
         updateCart = state.cart.map((item) => {
@@ -49,14 +49,38 @@ export const cartReducer = (
         updateCart = [...state.cart, newItem];
       }
       return { ...state, cart: updateCart };
-    case "remove-Cart":
-      return { ...state };
-    case "decrease-quanity":
-      return { ...state };
-    case "increase-quanity":
-      return { ...state };
+
+    case "remove-cart":
+      const cart = state.cart.filter((item) => item.id !== action.payload.id);
+      return { ...state, cart };
+
+    case "decrease-quantity":
+      updateCart = state.cart.map((item) => {
+        if (item.id === action.payload.id && item.quantity > MIN_ITEMS) {
+          return {
+            ...item,
+            quantity: item.quantity - 1,
+          };
+        }
+        return item;
+      });
+      return { ...state, cart: updateCart };
+
+    case "increase-quantity":
+      updateCart = state.cart.map((item) => {
+        if (item.id === action.payload.id && item.quantity < MAX_ITEMS) {
+          return {
+            ...item,
+            quantity: item.quantity + 1,
+          };
+        }
+        return item;
+      });
+      return { ...state, cart: updateCart };
+
     case "clear-cart":
-      return { ...state };
+      return { ...state, cart: [] };
+
     default:
       return state;
   }
