@@ -4,7 +4,12 @@ export type Guitar = {
   image: string;
   description: string;
   price: number;
+  category: string;
+  stock: number;
+  brand: string;
+  images: string[]; // Array of image paths for gallery
 };
+
 //? heredar elementos de otro type es (Guitar &)
 export type CartItem = Guitar & {
   quantity: number;
@@ -23,3 +28,13 @@ export type CartItem = Guitar & {
 // }
 
 export type GuitarID = Guitar["id"];
+
+// Filter and Sort Types
+export type SortOption = "price-asc" | "price-desc" | "name-asc" | "name-desc";
+
+export type FilterState = {
+  searchQuery: string;
+  priceRange: [number, number];
+  selectedCategories: string[];
+  sortBy: SortOption;
+};
